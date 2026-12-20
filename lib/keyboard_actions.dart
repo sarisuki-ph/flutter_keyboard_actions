@@ -128,10 +128,13 @@ class KeyboardActionstate extends State<KeyboardActions>
 
   /// If the keyboard bar is on for the current platform
   bool get _isAvailable {
-    return config!.keyboardActionsPlatform == KeyboardActionsPlatform.ALL ||
-        (config!.keyboardActionsPlatform == KeyboardActionsPlatform.IOS &&
+    final config = this.config;
+    // No config (e.g. the widget is disabled): the bar is not available.
+    if (config == null) return false;
+    return config.keyboardActionsPlatform == KeyboardActionsPlatform.ALL ||
+        (config.keyboardActionsPlatform == KeyboardActionsPlatform.IOS &&
             PlatformCheck.isIOS) ||
-        (config!.keyboardActionsPlatform == KeyboardActionsPlatform.ANDROID &&
+        (config.keyboardActionsPlatform == KeyboardActionsPlatform.ANDROID &&
             PlatformCheck.isAndroid);
   }
 
@@ -281,7 +284,7 @@ class KeyboardActionstate extends State<KeyboardActions>
         if (PlatformCheck.isAndroid) {
           _updateOffset();
         }
-        _overlayEntry!.markNeedsBuild();
+        _overlayEntry?.markNeedsBuild();
       }
       if (_currentAction != null && _currentAction!.footerBuilder != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -455,7 +458,7 @@ class KeyboardActionstate extends State<KeyboardActions>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (defaultTargetPlatform == TargetPlatform.android) {
+    if (mounted && defaultTargetPlatform == TargetPlatform.android) {
       if (state == AppLifecycleState.paused) {
         FocusScope.of(context).requestFocus(FocusNode());
         _focusChanged(false);
